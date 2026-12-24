@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: prepmaster
+          POSTGRES_PASSWORD: prepmaster
+          POSTGRES_DB: prepmaster
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U prepmaster -d prepmaster"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      APP_ENV: local
+      DATABASE_URL: postgres://prepmaster:prepmaster@localhost:5432/prepmaster
+      DATABASE_MIGRATION_URL: postgres://prepmaster:prepmaster@localhost:5432/prepmaster
+      JWT_SECRET: ci-only-jwt-secret-placeholder-value-32chars
+      OTP_HMAC_SECRET: ci-only-otp-hmac-secret-placeholder-32chars
+      JOB_TOKEN: ci-only-job-token-placeholder-value-32chars
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      - name: Run database migrations
+        run: pnpm db:migrate
+
+      - name: Test
+        run: pnpm test

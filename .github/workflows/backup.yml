@@ -1,0 +1,44 @@
+name: Daily Encrypted Database Backup
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      BACKUP_SIZE_LIMIT_BYTES: 62914560
+    steps:
+      - name: Install PostgreSQL 16 and age
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16 age
+
+      - name: Create encrypted dump
+        env:
+          DATABASE_MIGRATION_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+          AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
+        run: |
+          test -n "$DATABASE_MIGRATION_URL"
+          test -n "$AGE_PUBLIC_KEY"
+          pg_dump --format=custom --no-owner --no-acl "$DATABASE_MIGRATION_URL" > db.dump
+          echo "$AGE_PUBLIC_KEY" > age-public-key.txt
+          age -R age-public-key.txt -o "db-$(date -u +%F).dump.age" db.dump
+
+      - name: Enforce 60 MB backup size guard
+        run: |
+          backup=$(ls db-*.dump.age)
+          size=$(stat -c%s "$backup")
+          test "$size" -le "$BACKUP_SIZE_LIMIT_BYTES"
+
+      - name: Upload 7-day artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-${{ github.run_id }}
+          path: db-*.dump.age
+          retention-days: 7

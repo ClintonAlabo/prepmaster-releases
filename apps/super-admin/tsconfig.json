@@ -1,0 +1,7 @@
+{
+  "extends": "@prepmaster/config/tsconfig/react",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src"]
+}

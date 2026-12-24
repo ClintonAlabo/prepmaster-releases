@@ -1,0 +1,59 @@
+name: Build Desktop Releases
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [student, admin, super-admin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @prepmaster/${{ matrix.app }} dist -- --linux deb AppImage
+      - run: |
+          cd apps/${{ matrix.app }}/release
+          sha256sum *.{deb,AppImage} > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-linux
+          path: apps/${{ matrix.app }}/release/*
+          retention-days: 1
+
+  build-windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        app: [student, admin, super-admin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @prepmaster/${{ matrix.app }} dist -- --win nsis
+      - shell: pwsh
+        run: |
+          cd apps/${{ matrix.app }}/release
+          Get-ChildItem -File | Where-Object { $_.Extension -in '.exe','.blockmap' } | Get-FileHash -Algorithm SHA256 | ForEach-Object { "{0}  {1}" -f $_.Hash.ToLower(), $_.Path.Split('\')[-1] } | Set-Content SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-windows
+          path: apps/${{ matrix.app }}/release/*
+          retention-days: 1

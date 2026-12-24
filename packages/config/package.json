@@ -1,0 +1,30 @@
+{
+  "name": "@prepmaster/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig/base": "./tsconfig.base.json",
+    "./tsconfig/node": "./tsconfig.node.json",
+    "./tsconfig/react": "./tsconfig.react.json",
+    "./eslint": "./eslint.config.mjs",
+    "./prettier": "./prettier.config.mjs",
+    "./tailwind": "./tailwind.preset.cjs"
+  },
+  "files": [
+    "tsconfig.base.json",
+    "tsconfig.node.json",
+    "tsconfig.react.json",
+    "eslint.config.mjs",
+    "prettier.config.mjs",
+    "tailwind.preset.cjs"
+  ],
+  "dependencies": {
+    "@eslint/js": "^9.25.1",
+    "typescript-eslint": "^8.31.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.0.0",
+    "typescript": "^5.0.0"
+  }
+}

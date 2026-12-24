@@ -1,0 +1,28 @@
+{
+  "name": "prepmaster",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "db:generate": "pnpm --filter @prepmaster/db db:generate",
+    "db:migrate": "pnpm --filter @prepmaster/db db:migrate",
+    "db:seed": "pnpm --filter @prepmaster/db db:seed",
+    "openapi:generate": "pnpm --filter @prepmaster/contracts generate:openapi"
+  },
+  "devDependencies": {
+    "@prepmaster/config": "workspace:*",
+    "prettier": "^3.5.3",
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3"
+  }
+}
